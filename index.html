@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PECAH KODE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@700&family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .font-amiri { font-family: 'Amiri', serif; }
+        .font-brand { font-family: 'Cinzel', serif; }
+        .font-code { font-family: 'Fira Code', monospace; }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --bg-code: #020617;
+            --bg-header: rgba(15, 23, 42, 0.8);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-color: #22d3ee;
+            --border-color: #475569;
+            --scroll-thumb: #475569;
+            --scroll-track: #1e293b;
+            --btn-accent-bg: linear-gradient(to right, #fb923c, #f59e0b);
+            --diff-add-bg: rgba(34, 197, 94, 0.1);
+            --diff-del-bg: rgba(239, 68, 68, 0.1);
+        }
+
+        .light-theme {
+            --bg-primary: #f1f5f9;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f8fafc;
+            --bg-code: #f1f5f9;
+            --bg-header: rgba(241, 245, 249, 0.8);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-color: #0891b2;
+            --border-color: #e2e8f0;
+            --scroll-thumb: #cbd5e1;
+            --scroll-track: #f1f5f9;
+            --btn-accent-bg: linear-gradient(to right, #f97316, #ea580c);
+            --diff-add-bg: rgba(34, 197, 94, 0.15);
+            --diff-del-bg: rgba(239, 68, 68, 0.15);
+        }
+
+        .bg-primary { background-color: var(--bg-primary); }
+        .bg-secondary { background-color: var(--bg-secondary); }
+        .bg-tertiary { background-color: var(--bg-tertiary); }
+        .bg-code { background-color: var(--bg-code); }
+        .bg-header { background-color: var(--bg-header); }
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-accent { color: var(--accent-color); }
+        .border-custom { border-color: var(--border-color); }
+        
+        .brand-gradient {
+            background: linear-gradient(45deg, var(--accent-color), #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        
+        body, .main-card, button {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .professional-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.2s ease-in-out;
+        }
+        .professional-badge:hover { background-color: #475569; }
+        .light-theme .professional-badge:hover { background-color: #e2e8f0; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--scroll-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 10px; }
+
+        #device-preview-container {
+            transition: width 0.5s ease, height 0.5s ease, border-radius 0.5s ease, box-shadow 0.5s ease;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            border: 8px solid #333;
+            background-color: var(--bg-primary);
+            position: relative;
+        }
+        #content-container { overflow-y: auto; }
+        .pc-view { width: 100%; height: 85vh; border-radius: 1rem; }
+        .tablet-view { width: 768px; height: 1024px; max-width: 100%; max-height: 85vh; border-radius: 1.5rem; }
+        .mobile-view { width: 375px; height: 667px; max-width: 100%; max-height: 85vh; border-radius: 2rem; }
+
+        .collapsible-header { cursor: pointer; user-select: none; }
+        .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-in-out; }
+        .collapsible-icon { transition: transform 0.3s ease-in-out; }
+        .collapsible-header.active .collapsible-icon { transform: rotate(180deg); }
+
+        #snackbar {
+            visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center;
+            border-radius: 8px; padding: 16px; position: fixed; z-index: 100; left: 50%;
+            transform: translateX(-50%); bottom: 30px; font-size: 17px;
+            transition: visibility 0s, opacity 0.5s, bottom 0.5s;
+        }
+        #snackbar.show { visibility: visible; opacity: 1; bottom: 50px; }
+        .light-theme #snackbar { background-color: var(--text-primary); color: var(--bg-primary); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+
+        #history-detail-view, #guide-view, #settings-view {
+            transition: transform 0.3s ease-in-out; transform: translateX(100%);
+        }
+        #history-detail-view.view-active, #guide-view.view-active, #settings-view.view-active { transform: translateX(0); }
+        #history-detail-content, #guide-content, #settings-content { overflow-y: auto; }
+        
+        #code-input, #chat-input { min-height: 50px; resize: none; overflow-y: hidden; }
+        
+        #sidebar-menu { transition: transform 0.3s ease-in-out; transform: translateX(100%); }
+        #sidebar-overlay { transition: opacity 0.3s ease-in-out; opacity: 0; pointer-events: none; }
+        body.sidebar-open #sidebar-menu { transform: translateX(0); }
+        body.sidebar-open #sidebar-overlay { opacity: 0.5; pointer-events: auto; }
+
+        #main-app-container { transition: filter 0.3s ease-in-out, transform 0.3s ease-in-out; }
+        body.sidebar-open #main-app-container {
+            filter: blur(4px) brightness(0.6); transform: scale(0.99);
+            pointer-events: none; user-select: none;
+        }
+
+        pre[class*="language-"] {
+            background-color: var(--bg-code); border: 1px solid var(--border-color);
+            border-radius: 0.5rem; padding: 1rem; overflow-x: auto;
+            position: relative; white-space: pre; word-break: normal;
+        }
+        
+        .code-with-lines { counter-reset: line-number; }
+        .code-line { display: block; padding-left: 3.5rem; position: relative; white-space: pre-wrap; word-break: break-word; }
+        .code-line::before {
+            content: counter(line-number); counter-increment: line-number;
+            position: absolute; left: 0; width: 2.5rem; padding-right: 1rem; text-align: right;
+            color: var(--text-secondary); opacity: 0.5; user-select: none;
+        }
+
+        .code-copy-btn {
+            position: absolute; top: 0.5rem; right: 0.5rem; background-color: var(--bg-tertiary);
+            color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 0.375rem;
+            padding: 0.25rem 0.5rem; font-size: 0.75rem; cursor: pointer; opacity: 0.5; transition: opacity 0.2s ease;
+        }
+        pre[class*="language-"]:hover .code-copy-btn { opacity: 1; }
+
+        .explanation-content h3, .chat-bubble h3 {
+            font-size: 1.125rem; font-weight: 600; color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-top: 1.5rem; margin-bottom: 1rem;
+        }
+        .explanation-content p, .chat-bubble p { line-height: 1.6; margin-bottom: 1rem; }
+        .explanation-content ul, .explanation-content ol, .chat-bubble ul, .chat-bubble ol { margin-left: 1.5rem; margin-bottom: 1rem; list-style-position: outside; }
+        .explanation-content li, .chat-bubble li { margin-bottom: 0.5rem; }
+        .explanation-content code, .chat-bubble code {
+            font-family: 'Fira Code', monospace; background-color: var(--bg-tertiary);
+            color: var(--accent-color); padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.9em;
+        }
+        .explanation-content pre > code, .chat-bubble pre > code { display: block; padding: 1rem; white-space: pre-wrap; word-break: break-all; }
+        .explanation-content strong, .chat-bubble strong { color: var(--text-primary); }
+        .diff-add { background-color: var(--diff-add-bg); }
+        .diff-del { background-color: var(--diff-del-bg); }
+
+        .tab-btn {
+            border-bottom: 3px solid transparent; color: var(--text-secondary);
+            transition: all 0.2s ease-in-out; padding: 0.5rem 1rem;
+            white-space: nowrap;
+        }
+        .tab-btn.active { color: var(--accent-color); border-bottom-color: var(--accent-color); }
+        .tab-btn:not(.active):hover { color: var(--text-primary); }
+        .tab-container::-webkit-scrollbar { display: none; }
+
+        #chat-messages { min-height: 150px; max-height: 400px; overflow-y: auto; }
+        .chat-bubble { max-width: 85%; padding: 0.75rem 1rem; border-radius: 1rem; }
+        .user-bubble {
+            background-color: var(--accent-color); color: var(--bg-primary);
+            border-bottom-right-radius: 0.25rem; margin-left: auto;
+        }
+        .light-theme .user-bubble { background-color: var(--accent-color); color: var(--bg-secondary); }
+        .ai-bubble {
+            background-color: var(--bg-tertiary); color: var(--text-primary);
+            border-bottom-left-radius: 0.25rem; margin-right: auto;
+        }
+
+    </style>
+</head>
+<body class="bg-primary text-primary">
+
+    <header class="bg-header backdrop-blur-sm sticky top-0 z-50 py-2 px-4 sm:px-6 md:px-8 border-b border-custom">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div class="flex-1"></div>
+            <div class="flex items-center justify-end gap-2">
+                <button id="device-toggle" class="p-2 flex-shrink-0 rounded-full text-primary bg-secondary hover:bg-tertiary transition duration-300 focus:outline-none" title="Ganti Tampilan Perangkat">
+                    <svg id="icon-mobile" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                    <svg id="icon-tablet" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                    <svg id="icon-pc" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                </button>
+                <button id="theme-toggle" class="p-2 rounded-full text-primary bg-secondary hover:bg-tertiary transition duration-300 focus:outline-none" title="Ganti Mode Terang/Gelap">
+                    <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+                <button id="settings-btn" class="p-2 rounded-full text-primary bg-secondary hover:bg-tertiary transition duration-300 focus:outline-none" title="Pengaturan">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="main-app-container">
+        <main class="p-4 sm:p-6 md:p-10 flex justify-center items-start min-h-[90vh]">
+            <div id="device-preview-container" class="mobile-view mx-auto main-card border-custom flex flex-col">
+                
+                <div id="content-container" class="flex-grow p-4 sm:p-6 space-y-6">
+                    <header class="text-center">
+                        <h1 class="font-brand brand-gradient text-4xl sm:text-5xl font-bold tracking-wider">CODE AI MENTOR</h1>
+                        <p class="text-secondary mt-2">Asisten Cerdas untuk Belajar Coding</p>
+                        <div class="mt-4 inline-block">
+                             <a href="https://www.threads.net/@ikmalogic" target="_blank" rel="noopener noreferrer" class="professional-badge" title="Kunjungi profil pengembang">
+                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-accent" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zM13.354 8.354a.5.5 0 00-.708-.708L9 11.293 7.354 9.646a.5.5 0 10-.708.708l2 2a.5.5 0 00.708 0l4-4z" clip-rule="evenodd" /></svg>
+                                 by @ikmalogic
+                             </a>
+                        </div>
+                    </header>
+
+                    <!-- Input Card -->
+                    <div class="bg-secondary rounded-xl shadow-lg border border-custom overflow-hidden">
+                        <div id="input-collapsible-header" class="collapsible-header p-4 sm:p-6 flex justify-between items-center">
+                            <h2 class="text-lg font-bold text-accent">1. Masukkan Kode Anda</h2>
+                            <svg class="collapsible-icon h-6 w-6 text-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                        </div>
+                        <div class="collapsible-content">
+                            <div class="p-4 sm:p-6 pt-0 space-y-4">
+                                <button id="action-btn" class="w-full text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-lg" style="background-image: var(--btn-accent-bg);" title="Mulai proses">
+                                    Proses
+                                </button>
+                                <div>
+                                    <div class="relative">
+                                        <textarea id="code-input" class="font-code w-full bg-tertiary border border-custom rounded-lg p-3 pl-10 text-primary text-sm focus:ring-2 focus:ring-accent transition duration-200" placeholder="Tempel kode di sini..." title="Tempel kode, termasuk kode yang error"></textarea>
+                                        <button id="clear-input-btn" title="Hapus Input" class="absolute top-3 left-3 p-1.5 text-secondary hover:text-primary hover:bg-slate-600 dark:hover:bg-slate-500 rounded-full transition-colors duration-200 z-10">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Output Card -->
+                    <div class="bg-secondary rounded-xl shadow-lg border border-custom overflow-hidden">
+                        <div id="output-collapsible-header" class="collapsible-header p-4 sm:p-6 flex justify-between items-center">
+                            <h2 class="text-lg font-bold text-accent">2. Hasil Analisis AI</h2>
+                            <svg class="collapsible-icon h-6 w-6 text-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                        </div>
+                        <div class="collapsible-content">
+                            <div class="p-4 sm:p-6 pt-0">
+                                <!-- Tab Navigation -->
+                                <div class="tab-container border-b border-custom">
+                                    <div class="flex flex-wrap justify-center -mb-px">
+                                        <button id="debug-tab-btn" class="tab-btn py-2 px-4 font-semibold text-sm">Debug AI</button>
+                                        <button id="refactor-tab-btn" class="tab-btn py-2 px-4 font-semibold text-sm">Refaktor AI</button>
+                                        <button id="comment-tab-btn" class="tab-btn py-2 px-4 font-semibold text-sm">Komentari Kode</button>
+                                        <button id="explain-tab-btn" class="tab-btn py-2 px-4 font-semibold text-sm">Jelaskan Kode</button>
+                                        <button id="chunk-tab-btn" class="tab-btn py-2 px-4 font-semibold text-sm">Pecah Kode</button>
+                                        <button id="chat-tab-btn" class="tab-btn py-2 px-4 font-semibold text-sm">Tanya AI</button>
+                                    </div>
+                                </div>
+        
+                                <!-- Tab Content -->
+                                <div class="mt-4">
+                                    <div id="chunk-output-panel" class="hidden">
+                                        <div class="flex justify-end items-center mb-4 h-8"> 
+                                           <div id="selection-controls" class="hidden items-center gap-4">
+                                                <div class="flex items-center gap-2 cursor-pointer" onclick="document.getElementById('select-all-checkbox').click()">
+                                                    <input type="checkbox" id="select-all-checkbox" class="pointer-events-none h-5 w-5 rounded transition bg-tertiary border-custom">
+                                                    <label for="select-all-checkbox" class="text-sm font-medium text-secondary cursor-pointer">Pilih Semua</label>
+                                                </div>
+                                               <button id="save-selection-btn" class="text-sm font-semibold py-2 px-4 rounded-lg transition bg-tertiary text-primary" title="Simpan blok kode yang ditandai">
+                                                    Simpan Pilihan
+                                               </button>
+                                           </div>
+                                        </div>
+                                        <div id="chunk-output-container" class="space-y-4 text-secondary text-base"></div>
+                                    </div>
+                                    <div id="explanation-output-panel" class="hidden">
+                                         <div class="h-8 mb-4"></div>
+                                         <div id="explanation-output-container" class="space-y-4 text-secondary text-base"></div>
+                                    </div>
+                                    <div id="chat-output-panel" class="hidden">
+                                        <div id="chat-messages" class="space-y-4 mb-4"></div>
+                                        <div class="flex items-center gap-2 mt-4 pt-4 border-t border-custom">
+                                            <textarea id="chat-input" placeholder="Ketik pertanyaanmu..." class="flex-grow bg-tertiary border border-custom rounded-lg p-3 text-primary text-sm focus:ring-2 focus:ring-accent transition duration-200"></textarea>
+                                            <button id="chat-send-btn" class="p-3 rounded-lg text-white" style="background-image: var(--btn-accent-bg);" title="Kirim">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="debug-output-panel">
+                                         <div id="debug-output-container" class="space-y-4 text-secondary text-base">
+                                            <div class="rounded-xl min-h-[150px] flex items-center justify-center bg-tertiary">
+                                                <p class="text-sm text-center p-4">Tempel kode yang error, dan AI akan memperbaikinya sambil menjelaskan letak kesalahannya.</p>
+                                            </div>
+                                         </div>
+                                    </div>
+                                    <div id="refactor-output-panel" class="hidden">
+                                         <div id="refactor-output-container" class="space-y-4 text-secondary text-base">
+                                            <div class="rounded-xl min-h-[150px] flex items-center justify-center bg-tertiary">
+                                                <p class="text-sm text-center p-4">Masukkan kode yang sudah berjalan, dan AI akan menunjukkkan cara yang lebih efisien atau rapi untuk menuliskannya.</p>
+                                            </div>
+                                         </div>
+                                    </div>
+                                    <div id="comment-output-panel" class="hidden">
+                                         <div id="comment-output-container" class="space-y-4 text-secondary text-base">
+                                            <div class="rounded-xl min-h-[150px] flex items-center justify-center bg-tertiary">
+                                                <p class="text-sm text-center p-4">AI akan menambahkan komentar penjelas di setiap baris kode Anda.</p>
+                                            </div>
+                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Card -->
+                    <div class="bg-secondary rounded-xl shadow-lg border border-custom overflow-hidden">
+                        <div id="history-collapsible-header" class="collapsible-header p-4 sm:p-6 flex justify-between items-center">
+                            <h2 class="text-lg font-bold text-accent">Riwayat Simpanan</h2>
+                            <svg class="collapsible-icon h-6 w-6 text-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                        </div>
+                        <div class="collapsible-content">
+                             <div id="history-container" class="p-4 sm:p-6 pt-0 space-y-3">
+                                 <p class="text-center text-secondary text-sm p-4">Memuat riwayat...</p>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Views (Detail, Guide, Settings) -->
+                <div id="history-detail-view" class="absolute top-0 left-0 w-full h-full z-60 bg-primary">
+                    <div class="p-4 sm:p-6 h-full flex flex-col">
+                         <div class="flex-shrink-0 flex items-center gap-4 mb-4 pb-4 border-b border-custom">
+                             <button id="back-from-detail-btn" class="p-2 rounded-full hover:bg-tertiary transition-colors" title="Kembali">
+                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                             </button>
+                             <h2 class="text-lg font-bold text-accent">Detail Riwayat</h2>
+                         </div>
+                         <div id="history-detail-content" class="flex-grow"></div>
+                     </div>
+                </div>
+                <div id="guide-view" class="absolute top-0 left-0 w-full h-full bg-primary z-60">
+                     <div class="p-4 sm:p-6 h-full flex flex-col">
+                         <div class="flex-shrink-0 flex items-center gap-4 mb-4 pb-4 border-b border-custom">
+                             <button id="back-from-guide-btn" class="p-2 rounded-full hover:bg-tertiary transition-colors" title="Kembali">
+                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                             </button>
+                             <h2 class="text-lg font-bold text-accent">Panduan Pengguna</h2>
+                         </div>
+                         <div id="guide-content" class="flex-grow text-secondary text-sm space-y-4">
+                            <p>Selamat datang di <strong>CODE AI Mentor</strong>! Alat ini dirancang untuk membantu Anda memahami kode, memperbaiki error, dan belajar praktik coding terbaik.</p>
+                             <div>
+                                 <h3 class="font-bold text-primary mb-2 text-base">Cara Penggunaan</h3>
+                                 <ol class="list-decimal list-inside space-y-2">
+                                     <li><strong>Masukkan Kode:</strong> Tempelkan kode Anda di area input utama.</li>
+                                     <li><strong>Pilih Aksi:</strong> Klik salah satu tab di atas area hasil (misalnya "Debug AI", "Jelaskan Kode", dll.) untuk memilih apa yang ingin Anda lakukan.</li>
+                                     <li><strong>Klik "Proses":</strong> Tombol ini akan menjalankan aksi sesuai tab yang aktif. Jika Anda di tab "Tanya AI", cukup ketik pertanyaan dan kirim.</li>
+                                     <li><strong>Lihat Hasil:</strong> Hasilnya akan muncul di panel di bawahnya. Anda bisa beralih antar tab tanpa kehilangan hasil yang sudah digenerate.</li>
+                                 </ol>
+                             </div>
+                              <div>
+                                 <h3 class="font-bold text-primary mb-2 text-base">Pengaturan</h3>
+                                 <p>Klik ikon <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block align-middle"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> di kanan atas untuk membuka menu pengaturan, termasuk manajemen Kunci API dan ukuran font.</p>
+                              </div>
+                              <div>
+                                 <h3 class="font-bold text-primary mb-2 text-base">Penting: Verifikasi Hasil</h3>
+                                 <p>AI adalah alat bantu yang hebat, tapi bisa membuat kesalahan. Selalu periksa kembali logika dan sintaks kode dari AI sebelum digunakan dalam proyek penting.</p>
+                              </div>
+                         </div>
+                     </div>
+                </div>
+                <div id="settings-view" class="absolute top-0 left-0 w-full h-full bg-primary z-60">
+                    <div class="p-4 sm:p-6 h-full flex flex-col">
+                         <div class="flex-shrink-0 flex items-center gap-4 mb-4 pb-4 border-b border-custom">
+                             <button id="back-from-settings-btn" class="p-2 rounded-full hover:bg-tertiary transition-colors" title="Kembali">
+                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                             </button>
+                             <h2 class="text-lg font-bold text-accent">Pengaturan</h2>
+                         </div>
+                         <div id="settings-content" class="flex-grow text-secondary text-sm space-y-6">
+                            <!-- API Key Settings -->
+                            <div>
+                                <h3 class="font-bold text-primary mb-2 text-base">Kunci API</h3>
+                                <p class="mb-3">Kunci API Anda akan diprioritaskan. Kunci ini disimpan dengan aman di browser Anda dan tidak akan pernah dibagikan.</p>
+                                <label for="api-key-input" class="block mb-2 text-sm font-medium text-primary">Kunci API Google AI</label>
+                                <div class="flex items-end gap-2">
+                                    <input type="password" id="api-key-input" class="w-full bg-tertiary border border-custom rounded-lg p-3 text-primary focus:ring-2 focus:ring-accent" placeholder="AIzaSy...">
+                                    <button id="change-api-key-btn" class="flex-shrink-0 h-[46px] text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 flex items-center justify-center shadow-lg" style="background-color: var(--bg-tertiary);">Ganti</button>
+                                    <button id="save-api-key-btn" class="flex-shrink-0 h-[46px] text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 flex items-center justify-center shadow-lg hidden" style="background-image: var(--btn-accent-bg);">Simpan</button>
+                                </div>
+                                <p id="api-key-status" class="text-xs text-secondary mt-2"></p>
+                                <a href="https://aistudio.google.com/app/apikey" target="_blank" class="mt-2 inline-block text-xs text-accent hover:underline">Belum punya kunci? Dapatkan di sini &rarr;</a>
+                            </div>
+                            <hr class="border-custom">
+                            <!-- Font Size Settings -->
+                             <div>
+                                <h3 class="font-bold text-primary mb-3 text-base">Ukuran Font Hasil Kode</h3>
+                                <div id="font-size-controls" class="flex items-center gap-2">
+                                    <button data-size="0.875rem" class="font-size-btn flex-1 py-2 px-4 rounded-lg bg-tertiary text-primary text-sm">Kecil</button>
+                                    <button data-size="1rem" class="font-size-btn flex-1 py-2 px-4 rounded-lg bg-tertiary text-primary text-base active">Normal</button>
+                                    <button data-size="1.125rem" class="font-size-btn flex-1 py-2 px-4 rounded-lg bg-tertiary text-primary text-lg">Besar</button>
+                                </div>
+                             </div>
+                         </div>
+                     </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <div id="sidebar-menu" class="fixed top-0 right-0 h-full w-72 bg-secondary shadow-lg z-[100] border-l border-custom">
+        <div class="p-4 flex flex-col h-full">
+            <div class="flex-grow overflow-y-auto overscroll-contain">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-accent">Menu</h2>
+                    <button id="close-sidebar-btn" class="p-2 rounded-full hover:bg-tertiary transition-colors" title="Tutup Menu">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <nav class="flex flex-col space-y-1">
+                    <a href="#" id="sidebar-settings-btn" class="flex items-center gap-3 p-3 rounded-lg hover:bg-tertiary transition-colors text-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0-3 3L12 7l3-3m-3 3 3 3"></path></svg>
+                        <span>Kunci API</span>
+                    </a>
+                    <a href="#" id="sidebar-guide-btn" class="flex items-center gap-3 p-3 rounded-lg hover:bg-tertiary transition-colors text-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                        <span>Panduan Pengguna</span>
+                    </a>
+                     <a href="https://www.threads.net/@ikmalogic" target="_blank" class="flex items-center gap-3 p-3 rounded-lg hover:bg-tertiary transition-colors text-primary">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="10" r="3"></circle><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"></path></svg>
+                         <span>Info Pengembang</span>
+                     </a>
+                </nav>
+            </div>
+             <div class="text-center text-xs text-secondary pb-2">
+                 CODE AI v3.0
+             </div>
+        </div>
+    </div>
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black z-[99]"></div>
+    <div id="snackbar"></div>
+
+<script type="module">
+    // --- Global State ---
+    const apiKeys = [
+        "AIzaSyDrstRiDY7wXnWWR_w4EQnE7R6-6rDP0Z8", "AIzaSyBuPmfAxoTYa82WkjEI-syq114jlR7QBtg",
+        "AIzaSyBG_qpFdsYkyecWki3lVLl6HuY7hodnUK4", "AIzaSyCx538tX-jgv6xoRvz7kosMTrX91W9Bmg8",
+        "AIzaSyCg2qIG65BRWA0X01UYZQ3h6I4m1tHL5z0", "AIzaSyBUiHOOP1toQuHcJ8kkKSwNcY6sdZmy8SY",
+        "AIzaSyDGnV5NiWh-pm0B9A9aXC4WHwxg3p_UCMw", "AIzaSyDHH4cc1Hdzd5RaY76XmsGTWWQGQMvk2Wo",
+        "AIzaSyA-dSLmjZybs9IYuecmS1N--ntv0DIst4Y", "AIzaSyBEpnU9qSdPpW4ajCrZGpf5NEBKXfWx8Lk",
+        "AIzaSyDezy0fN1VyQKrPtMRm_jXhQYg0ALYKlEY", "AIzaSyCO9I_pdciXXwla040287a3aEIE5jjZ_7I",
+        "AIzaSyAf4WCqJcQFFl0LdhUUCzWEF7SuPa8fL0o", "AIzaSyA7s5-Cs9gXD2RghdAGfawb6atZ-ye0NdM",
+        "AIzaSyA6NRhLgNpQGkUXC05MmnhygJwRJPxmook", "AIzaSyDnsbp7ACJil71LbSrv4W4paQJmM0E8PR4",
+        "AIzaSyBPFZULJ6iy8yiu60ivBzGNESP-XLJ4x3c", "AIzaSyCVOxedEI4L9bPnO1xLSzepuQba2rrSf2Q",
+        "AIzaSyCYyWJEoMbRHXGCSzl--j5mOXxaNzc5rEU", "AIzaSyCVaELReq9RIDa1X4Ilwa-01r_8LLAZEHI"
+    ];
+
+    let history = [];
+    let snackbarTimeout;
+    let chatHistory = [];
+    let currentCodeForChat = "";
+    
+    // --- UI Elements ---
+    let chunkTabBtn, explainTabBtn, chatTabBtn, debugTabBtn, refactorTabBtn, commentTabBtn;
+    let chunkOutputPanel, explanationOutputPanel, chatOutputPanel, debugOutputPanel, refactorOutputPanel, commentOutputPanel;
+    let chunkOutputContainer, explanationOutputContainer, chatMessagesContainer, debugOutputContainer, refactorOutputContainer, commentOutputContainer;
+    let historyContainer, historyDetailView, historyDetailContent, guideView, settingsView, selectionControls, actionBtn;
+
+    // --- API Call Logic ---
+    async function callApiWithKeyRotation(apiUrlBase, payload) {
+        const userKeyRemoved = localStorage.getItem('user_api_key_explicitly_removed') === 'true';
+        const userApiKey = localStorage.getItem('user_google_api_key');
+
+        if (userKeyRemoved && !userApiKey) {
+            throw new Error("Kunci API pribadi wajib diisi. Silakan tambahkan di menu Pengaturan.");
+        }
+
+        const allKeys = userApiKey ? [userApiKey, ...apiKeys] : [...apiKeys];
+
+        for (const apiKey of allKeys) {
+            const apiUrl = `${apiUrlBase}?key=${apiKey}`;
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) return await response.json();
+                if (response.status === 429) {
+                    console.warn(`Kunci API ...${apiKey.slice(-4)} telah mencapai batas. Mencoba kunci berikutnya.`);
+                    continue;
+                }
+                if (response.status === 400 && apiKey === userApiKey) {
+                    console.warn(`Kunci API pengguna ...${apiKey.slice(-4)} tidak valid. Mencoba kunci bawaan.`);
+                    showSnackbar('Kunci API Anda tidak valid. Mencoba kunci cadangan.', 'error');
+                    continue;
+                }
+
+                const errorData = await response.json().catch(() => ({}));
+                const errorMessage = errorData?.error?.message || `Permintaan API gagal dengan status ${response.status}.`;
+                throw new Error(errorMessage);
+
+            } catch (networkError) {
+                console.error("Terjadi kesalahan jaringan:", networkError);
+                if (allKeys.indexOf(apiKey) === allKeys.length - 1) {
+                    throw new Error("Terjadi kesalahan jaringan setelah mencoba semua Kunci API.");
+                }
+            }
+        }
+        throw new Error("Semua Kunci API telah mencapai batas atau tidak valid. Coba lagi nanti.");
+    }
+
+    // --- Utility Functions ---
+    function showSnackbar(message, type = 'info') {
+        const snackbar = document.getElementById('snackbar');
+        clearTimeout(snackbarTimeout);
+        snackbar.textContent = message;
+        snackbar.className = 'show';
+        snackbarTimeout = setTimeout(() => { snackbar.className = snackbar.className.replace('show', ''); }, 3000);
+    }
+
+    function applyClickFeedback(element) {
+        if(!element) return;
+        element.style.transform = 'scale(0.98)';
+        element.style.filter = 'brightness(0.9)';
+        setTimeout(() => {
+            element.style.transform = '';
+            element.style.filter = '';
+        }, 150);
+    }
+    
+    function copyToClipboard(text, btn) {
+        const originalText = btn.textContent;
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        
+        textArea.style.position = "fixed";
+        textArea.style.top = "-9999px";
+        textArea.style.left = "-9999px";
+
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        
+        try {
+            document.execCommand('copy');
+            btn.textContent = 'Disalin!';
+            showSnackbar('Kode berhasil disalin.');
+            setTimeout(() => { btn.textContent = originalText; }, 2000);
+        } catch (err) {
+            console.error('Gagal menyalin:', err);
+            showSnackbar('Gagal menyalin kode.', 'error');
+        }
+        
+        document.body.removeChild(textArea);
+    }
+
+    // --- History Management ---
+    function saveSingleCodeBlock(title, code) {
+        if (!code) {
+            showSnackbar('Tidak ada kode untuk disimpan.', 'error');
+            return;
+        }
+
+        const newEntry = {
+            id: Date.now().toString(),
+            createdAt: new Date().toISOString(),
+            chunks: [{
+                title: title,
+                code: code,
+                start_line: 1 
+            }]
+        };
+        history.unshift(newEntry);
+        saveHistory();
+        renderHistoryList();
+        showSnackbar(`"${title}" berhasil disimpan.`);
+    }
+
+    function saveHistory() {
+        try {
+            localStorage.setItem('code_chunker_history', JSON.stringify(history));
+        } catch (e) {
+            console.error("Error saving history:", e);
+            showSnackbar("Gagal menyimpan riwayat.");
+        }
+    }
+
+    function loadHistory() {
+        try {
+            const savedHistory = localStorage.getItem('code_chunker_history');
+            history = savedHistory ? JSON.parse(savedHistory) : [];
+            renderHistoryList();
+        } catch (e) {
+            console.error("Error loading history:", e);
+            history = [];
+        }
+    }
+
+    function renderHistoryList() {
+        if(!historyContainer) return;
+        if (history.length === 0) {
+            historyContainer.innerHTML = '<p class="text-center text-secondary text-sm p-4">Belum ada blok kode yang disimpan.</p>';
+            return;
+        }
+
+        historyContainer.innerHTML = history.map(item => `
+            <div class="bg-tertiary rounded-lg border border-custom overflow-hidden cursor-pointer" data-id="${item.id}" data-action="view-detail" title="Lihat detail">
+                <div class="p-3 flex justify-between items-center">
+                    <div class="flex-grow min-w-0">
+                        <p class="font-semibold text-primary truncate">${escapeHtml(item.chunks[0].title)} (${item.chunks.length} blok)</p>
+                        <span class="text-xs text-secondary mt-1 block">${new Date(item.createdAt).toLocaleString('id-ID')}</span>
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-secondary flex-shrink-0 ml-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function showHistoryDetail(itemId) {
+        const item = history.find(h => h.id === itemId);
+        if (!item) return;
+
+        historyDetailContent.innerHTML = `
+            <div class="mb-4 flex flex-col sm:flex-row gap-3">
+                 <button class="download-history-btn w-full flex-1 font-semibold py-2 px-4 rounded-lg transition" style="background-color: var(--bg-tertiary); color: var(--text-primary);" data-id="${item.id}" title="Unduh semua blok sebagai file">Unduh Semua</button>
+                 <button class="delete-history-btn w-full flex-1 text-white font-semibold py-2 px-4 rounded-lg transition bg-red-500 hover:bg-red-600" data-id="${item.id}" title="Hapus riwayat ini">Hapus</button>
+            </div>
+            <div class="space-y-4">
+                ${item.chunks.map(chunk => {
+                    const safeCode = escapeHtml(chunk.code);
+                    const startLine = chunk.start_line || 1;
+                    const numberedCodeHtml = safeCode.split('\n').map(line => `<span class="code-line">${line || '&#8203;'}</span>`).join('');
+                    return `
+                    <div class="bg-secondary rounded-lg border border-custom overflow-hidden">
+                        <div class="p-3 border-b border-custom flex justify-between items-center">
+                            <h4 class="font-semibold text-accent text-sm">${escapeHtml(chunk.title)}</h4>
+                        </div>
+                        <div class="p-0 relative">
+                             <pre class="language-js !my-0 !rounded-t-none !border-0"><code class="font-code text-sm code-with-lines" style="counter-reset: line-number ${startLine - 1};">${numberedCodeHtml}</code></pre>
+                             <button class="code-copy-btn" data-code="${escapeHtml(chunk.code)}">Salin</button>
+                        </div>
+                    </div>
+                `}).join('')}
+            </div>
+        `;
+        historyDetailView.classList.add('view-active');
+        applyFontSize(localStorage.getItem('code_font_size') || '1rem');
+    }
+    
+    function escapeHtml(unsafe) {
+        if (typeof unsafe !== 'string') {
+            return '';
+        }
+        return unsafe
+         .replace(/&/g, "&amp;")
+         .replace(/</g, "&lt;")
+         .replace(/>/g, "&gt;")
+         .replace(/"/g, "&quot;")
+         .replace(/'/g, "&#039;");
+    }
+
+    // --- Main Application Logic ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Element Caching ---
+        debugTabBtn = document.getElementById('debug-tab-btn');
+        refactorTabBtn = document.getElementById('refactor-tab-btn');
+        commentTabBtn = document.getElementById('comment-tab-btn');
+        chunkTabBtn = document.getElementById('chunk-tab-btn');
+        explainTabBtn = document.getElementById('explain-tab-btn');
+        chatTabBtn = document.getElementById('chat-tab-btn');
+
+        debugOutputPanel = document.getElementById('debug-output-panel');
+        refactorOutputPanel = document.getElementById('refactor-output-panel');
+        commentOutputPanel = document.getElementById('comment-output-panel');
+        chunkOutputPanel = document.getElementById('chunk-output-panel');
+        explanationOutputPanel = document.getElementById('explanation-output-panel');
+        chatOutputPanel = document.getElementById('chat-output-panel');
+
+        debugOutputContainer = document.getElementById('debug-output-container');
+        refactorOutputContainer = document.getElementById('refactor-output-container');
+        commentOutputContainer = document.getElementById('comment-output-container');
+        chunkOutputContainer = document.getElementById('chunk-output-container');
+        explanationOutputContainer = document.getElementById('explanation-output-container');
+        chatMessagesContainer = document.getElementById('chat-messages');
+
+        historyContainer = document.getElementById('history-container');
+        historyDetailView = document.getElementById('history-detail-view');
+        historyDetailContent = document.getElementById('history-detail-content');
+        guideView = document.getElementById('guide-view');
+        settingsView = document.getElementById('settings-view');
+        selectionControls = document.getElementById('selection-controls');
+        actionBtn = document.getElementById('action-btn');
+
+        const codeInput = document.getElementById('code-input');
+        const clearInputBtn = document.getElementById('clear-input-btn');
+        const saveSelectionBtn = document.getElementById('save-selection-btn');
+        const selectAllCheckbox = document.getElementById('select-all-checkbox');
+        const chatInput = document.getElementById('chat-input');
+        const chatSendBtn = document.getElementById('chat-send-btn');
+
+        // --- Load Initial State ---
+        loadHistory();
+        initTheme();
+        initDeviceToggle();
+        initCollapsibles();
+        initSidebar();
+        initSettings();
+        initTabs();
+
+        // --- Event Listeners ---
+        document.body.addEventListener('click', (e) => {
+            const saveBtn = e.target.closest('.save-code-btn');
+            if (saveBtn) {
+                applyClickFeedback(saveBtn);
+                saveSingleCodeBlock(saveBtn.dataset.title, saveBtn.dataset.code);
+                return;
+            }
+
+            const copyBtn = e.target.closest('.copy-code-btn');
+            if (copyBtn) {
+                copyToClipboard(copyBtn.dataset.code, copyBtn);
+                return;
+            }
+
+            const oldCopyBtn = e.target.closest('.code-copy-btn');
+            if(oldCopyBtn){
+                copyToClipboard(oldCopyBtn.dataset.code, oldCopyBtn);
+            }
+            
+            const detailTrigger = e.target.closest('[data-action="view-detail"]');
+            if (detailTrigger) {
+                applyClickFeedback(detailTrigger);
+                showHistoryDetail(detailTrigger.dataset.id);
+                return;
+            }
+
+            const deleteHistoryBtn = e.target.closest('.delete-history-btn');
+            if (deleteHistoryBtn) {
+                applyClickFeedback(deleteHistoryBtn);
+                history = history.filter(h => h.id !== deleteHistoryBtn.dataset.id);
+                saveHistory();
+                renderHistoryList();
+                historyDetailView.classList.remove('view-active');
+                showSnackbar('Riwayat berhasil dihapus.');
+                return;
+            }
+            
+             const downloadHistoryBtn = e.target.closest('.download-history-btn');
+            if (downloadHistoryBtn) {
+                applyClickFeedback(downloadHistoryBtn);
+                const item = history.find(h => h.id === downloadHistoryBtn.dataset.id);
+                if (item) {
+                    const fullCode = item.chunks.map(c => `// --- ${c.title} ---\n\n${c.code}`).join('\n\n');
+                    const blob = new Blob([fullCode], { type: 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `kode_simpanan_${item.id}.txt`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+                return;
+            }
+        });
+
+        clearInputBtn.addEventListener('click', () => {
+            applyClickFeedback(clearInputBtn);
+            codeInput.value = '';
+            autosizeTextarea(codeInput);
+            chatHistory = [];
+            currentCodeForChat = "";
+            renderChat(); 
+        });
+        
+        codeInput.addEventListener('input', () => autosizeTextarea(codeInput));
+        actionBtn.addEventListener('click', handleActionRequest);
+        chatSendBtn.addEventListener('click', handleChatRequest);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleChatRequest();
+            }
+        });
+        chatInput.addEventListener('input', () => autosizeTextarea(chatInput));
+
+        saveSelectionBtn.addEventListener('click', () => {
+            applyClickFeedback(saveSelectionBtn);
+            const selectedChunks = [];
+            document.querySelectorAll('.chunk-checkbox:checked').forEach(checkbox => {
+                selectedChunks.push({
+                    title: checkbox.dataset.title,
+                    code: checkbox.dataset.code,
+                    start_line: parseInt(checkbox.dataset.startLine, 10)
+                });
+            });
+
+            if (selectedChunks.length === 0) {
+                showSnackbar('Pilih setidaknya satu blok kode untuk disimpan.', 'error');
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now().toString(),
+                createdAt: new Date().toISOString(),
+                chunks: selectedChunks
+            };
+            history.unshift(newEntry);
+            saveHistory();
+            renderHistoryList();
+            showSnackbar(`Berhasil menyimpan ${selectedChunks.length} blok kode.`);
+        });
+
+        selectAllCheckbox.addEventListener('change', () => {
+            const isChecked = selectAllCheckbox.checked;
+            document.querySelectorAll('.chunk-checkbox').forEach(checkbox => {
+                checkbox.checked = isChecked;
+            });
+        });
+
+        if(chunkOutputContainer) {
+            chunkOutputContainer.addEventListener('change', e => {
+                if (e.target.classList.contains('chunk-checkbox')) {
+                    const allCheckboxes = document.querySelectorAll('.chunk-checkbox');
+                    const allChecked = Array.from(allCheckboxes).every(cb => cb.checked);
+                    selectAllCheckbox.checked = allChecked;
+                }
+            });
+        }
+    });
+
+    // --- Core Action Handler ---
+    async function handleActionRequest() {
+        const activeTab = document.querySelector('.tab-btn.active');
+        const selectedAction = activeTab.id.split('-')[0];
+        
+        if (selectedAction === 'chat') {
+            handleChatRequest();
+            return;
+        }
+
+        const btn = document.getElementById('action-btn');
+        const inputText = document.getElementById('code-input').value.trim();
+
+        if (!inputText) {
+            showSnackbar('Masukkan kode terlebih dahulu.', 'error');
+            return;
+        }
+
+        applyClickFeedback(btn);
+        btn.disabled = true;
+        btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Memproses...`;
+        
+        const loadingHTML = `<div class="rounded-xl min-h-[150px] flex flex-col items-center justify-center text-center bg-tertiary"><svg class="animate-spin h-8 w-8 text-accent mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><p class="text-primary font-semibold">Sabar, sedang diproses...</p><p class="text-sm mt-2">Sembari menunggu, mari manfaatkan waktu ini untuk berdzikir.</p></div>`;
+
+        let targetContainer;
+        switch(selectedAction) {
+            case 'debug': targetContainer = debugOutputContainer; break;
+            case 'refactor': targetContainer = refactorOutputContainer; break;
+            case 'comment': targetContainer = commentOutputContainer; break;
+            case 'chunk': targetContainer = chunkOutputContainer; break;
+            case 'explain': targetContainer = explanationOutputContainer; break;
+        }
+        targetContainer.innerHTML = loadingHTML;
+
+        try {
+            switch(selectedAction) {
+                case 'debug': await processDebugRequest(inputText); break;
+                case 'refactor': await processRefactorRequest(inputText); break;
+                case 'comment': await processCommentRequest(inputText); break;
+                case 'chunk': await processChunkRequest(inputText); break;
+                case 'explain': await processExplainRequest(inputText); break;
+            }
+        } catch (error) {
+            console.error(`${selectedAction} error:`, error);
+            targetContainer.innerHTML = `<div class="rounded-xl p-4 bg-tertiary"><p class="text-red-400">Terjadi kesalahan: ${error.message}.</p></div>`;
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Proses';
+        }
+    }
+
+    // --- Action-Specific Functions ---
+    async function processDebugRequest(inputText) {
+        const systemPrompt = "Anda adalah seorang ahli debugger kode. Tugas Anda adalah menganalisis kode yang diberikan pengguna, yang kemungkinan besar mengandung error. Anda harus mengembalikan JSON dengan dua properti: 'corrected_code' (string berisi versi kode yang sudah diperbaiki) dan 'explanation' (string berisi penjelasan dalam format Markdown yang ramah untuk pemula tentang apa saja kesalahannya, di mana letaknya, dan mengapa perbaikan itu diperlukan, gunakan analogi sederhana).";
+        const jsonSchema = {
+            type: "OBJECT",
+            properties: {
+                corrected_code: { type: "STRING" },
+                explanation: { type: "STRING" }
+            },
+            required: ["corrected_code", "explanation"]
+        };
+        const payload = {
+            contents: [{ parts: [{ text: `Perbaiki dan jelaskan error pada kode ini:\n\n${inputText}` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: { responseMimeType: "application/json", responseSchema: jsonSchema }
+        };
+        
+        const result = await callApiWithKeyRotation(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent`, payload);
+        const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!responseText) throw new Error("Respons AI kosong.");
+
+        const data = JSON.parse(responseText);
+        renderDebug(data);
+    }
+
+    async function processRefactorRequest(inputText) {
+        const systemPrompt = "Anda adalah seorang ahli code refactoring. Tugas Anda adalah mengambil kode yang diberikan pengguna dan menuliskannya kembali dengan cara yang lebih efisien, bersih, dan mudah dibaca (mengikuti best practices). Anda harus mengembalikan JSON dengan satu properti: 'refactored_code' (string berisi versi kode yang sudah disederhanakan).";
+         const jsonSchema = {
+            type: "OBJECT",
+            properties: {
+                refactored_code: { type: "STRING" },
+            },
+            required: ["refactored_code"]
+        };
+        const payload = {
+            contents: [{ parts: [{ text: `Refaktor kode ini agar lebih baik:\n\n${inputText}` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: { responseMimeType: "application/json", responseSchema: jsonSchema }
+        };
+        
+        const result = await callApiWithKeyRotation(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent`, payload);
+        const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!responseText) throw new Error("Respons AI kosong.");
+
+        const data = JSON.parse(responseText);
+        renderRefactor(inputText, data.refactored_code);
+    }
+
+    async function processCommentRequest(inputText) {
+        const systemPrompt = "Anda adalah asisten pemrograman yang teliti. Tugas Anda adalah menambahkan komentar penjelas di setiap baris atau blok logis dari kode yang diberikan. Jelaskan 'apa' yang dilakukan oleh baris kode tersebut dalam bahasa Indonesia yang sederhana. Kembalikan HANYA kode yang sudah lengkap dengan komentar, tanpa teks atau format tambahan di luar blok kode.";
+        const payload = {
+            contents: [{ parts: [{ text: `Tambahkan komentar pada kode ini:\n\n${inputText}` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        const result = await callApiWithKeyRotation(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent`, payload);
+        const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!responseText) throw new Error("Respons AI kosong.");
+
+        renderComment(responseText);
+    }
+    
+    async function processChunkRequest(inputText) {
+        const systemPrompt = `You are an expert code analysis AI. Your task is to break down the user-provided code into its smallest possible logical and self-contained chunks. Each chunk should represent a single, distinct responsibility. You must return a valid JSON array of objects. Do NOT include any text, explanations, or markdown formatting outside of the JSON array. Each object must have three properties: "title" (a concise, descriptive title for the chunk in Indonesian), "code" (the exact, unmodified code for that chunk), and "start_line" (the 1-based starting line number of this chunk in the original input code).`;
+        const jsonSchema = {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: { title: { type: "STRING" }, code: { type: "STRING" }, start_line: { type: "NUMBER" } },
+                required: ["title", "code", "start_line"]
+            }
+        };
+        const payload = {
+            contents: [{ parts: [{ text: `Analyze and chunk this code:\n\n${inputText}` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: { responseMimeType: "application/json", responseSchema: jsonSchema }
+        };
+        
+        const result = await callApiWithKeyRotation(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent`, payload);
+        const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!responseText) throw new Error("Respons AI kosong atau tidak valid.");
+
+        const chunks = JSON.parse(responseText);
+        renderChunks(chunks);
+    }
+
+    async function processExplainRequest(inputText) {
+        const systemPrompt = `Anda adalah seorang ahli yang menggunakan Teknik Feynman untuk menjelaskan. Tugas Anda adalah menjelaskan kode yang diberikan pengguna seolah-olah Anda sedang berbicara dengan seseorang yang sama sekali tidak tahu tentang pemrograman. Gunakan bahasa Indonesia yang sangat sederhana, hindari jargon teknis sebisa mungkin. Gunakan analogi dan perumpamaan dari kehidupan sehari-hari untuk menjelaskan konsep-konsep kompleks. Pecah penjelasan menjadi bagian-bagian kecil yang mudah dicerna. Tujuannya adalah membuat konsep tersebut sangat mudah dipahami oleh siapa saja, tanpa memerlukan pengetahuan sebelumnya. Strukturkan jawaban Anda dengan heading Markdown (###) dan list.`;
+        const payload = {
+            contents: [{ parts: [{ text: `Jelaskan kode berikut ini dengan Teknik Feynman:\n\n${inputText}` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        const result = await callApiWithKeyRotation(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent`, payload);
+        const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!responseText) throw new Error("Respons AI kosong atau tidak valid.");
+
+        renderExplanation(responseText);
+    }
+
+    async function handleChatRequest() {
+        const chatInput = document.getElementById('chat-input');
+        const userQuestion = chatInput.value.trim();
+        const codeInput = document.getElementById('code-input').value.trim();
+
+        if (!userQuestion) return;
+        if (!codeInput) {
+            showSnackbar("Masukkan kode terlebih dahulu sebelum bertanya.", "error");
+            return;
+        }
+
+        if (codeInput !== currentCodeForChat) {
+            currentCodeForChat = codeInput;
+            chatHistory = [];
+        }
+
+        if (chatHistory.length === 0) {
+            chatHistory.push({
+                role: 'user',
+                parts: [{ text: `Konteks Kode:\n\`\`\`\n${currentCodeForChat}\n\`\`\`\n\nPertanyaan saya: ${userQuestion}` }]
+            });
+        } else {
+            chatHistory.push({ role: 'user', parts: [{ text: userQuestion }] });
+        }
+        
+        chatInput.value = '';
+        autosizeTextarea(chatInput);
+        renderChat();
+        chatMessagesContainer.innerHTML += `<div class="ai-bubble chat-bubble"><svg class="animate-spin h-5 w-5 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg></div>`;
+        chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+
+        try {
+            const systemPrompt = `Anda adalah asisten pemrograman yang ramah dan membantu. Pengguna telah memberikan Anda sebuah konteks kode. Jawab pertanyaan pengguna terkait kode tersebut dengan jelas dan ringkas. Jika pertanyaan tidak berhubungan dengan kode, jawablah sebisa mungkin.`;
+            const payload = {
+                contents: chatHistory,
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+            
+            const result = await callApiWithKeyRotation(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent`, payload);
+            const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!responseText) throw new Error("Respons AI kosong.");
+
+            chatHistory.push({ role: 'model', parts: [{ text: responseText }] });
+            renderChat();
+
+        } catch(error) {
+            console.error("Chat Error:", error);
+            chatHistory.push({ role: 'model', parts: [{ text: `Maaf, terjadi kesalahan: ${error.message}` }] });
+            renderChat();
+        }
+    }
+
+    // --- Renderers ---
+    function renderDebug(data) {
+        const explanationHtml = markdownToHtml(data.explanation);
+        const correctedCodeHtml = escapeHtml(data.corrected_code).split('\n').map(line => `<span class="code-line">${line || '&#8203;'}</span>`).join('');
+        
+        debugOutputContainer.innerHTML = `
+            <div class="explanation-content mb-4">${explanationHtml}</div>
+            <div class="bg-secondary rounded-lg border border-custom overflow-hidden">
+                <div class="p-3 border-b border-custom flex justify-between items-center">
+                    <h4 class="font-semibold text-accent text-sm">Kode yang Diperbaiki</h4>
+                    <div class="flex items-center gap-2">
+                        <button class="save-code-btn text-xs font-semibold py-1 px-3 rounded-lg transition bg-tertiary text-primary hover:bg-slate-600" data-title="Kode Debug" data-code="${escapeHtml(data.corrected_code)}">Simpan</button>
+                        <button class="copy-code-btn text-xs font-semibold py-1 px-3 rounded-lg transition bg-tertiary text-primary hover:bg-slate-600" data-code="${escapeHtml(data.corrected_code)}">Salin</button>
+                    </div>
+                </div>
+                <pre class="language-js !my-0 !rounded-t-none !border-0"><code class="font-code text-sm code-with-lines">${correctedCodeHtml}</code></pre>
+            </div>
+        `;
+        applyFontSize(localStorage.getItem('code_font_size') || '1rem');
+    }
+
+    function renderRefactor(originalCode, refactoredCode) {
+        const originalLines = originalCode.split('\n');
+        const refactoredLines = refactoredCode.split('\n');
+        
+        let originalHtml = '';
+        let refactoredHtml = '';
+        
+        originalLines.forEach(line => originalHtml += `<span class="code-line">${escapeHtml(line) || '&#8203;'}</span>`);
+        refactoredLines.forEach(line => refactoredHtml += `<span class="code-line">${escapeHtml(line) || '&#8203;'}</span>`);
+
+        refactorOutputContainer.innerHTML = `
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <div class="bg-secondary rounded-lg border border-custom overflow-hidden">
+                         <div class="p-3 border-b border-custom">
+                            <h4 class="font-semibold text-accent text-sm">Versi Anda</h4>
+                        </div>
+                        <pre class="language-js !my-0 !rounded-t-none !border-0"><code class="font-code text-sm code-with-lines">${originalHtml}</code></pre>
+                    </div>
+                </div>
+                <div class="flex-1">
+                     <div class="bg-secondary rounded-lg border border-custom overflow-hidden">
+                        <div class="p-3 border-b border-custom flex justify-between items-center">
+                            <h4 class="font-semibold text-accent text-sm">Versi Rekomendasi</h4>
+                            <div class="flex items-center gap-2">
+                                <button class="save-code-btn text-xs font-semibold py-1 px-3 rounded-lg transition bg-tertiary text-primary hover:bg-slate-600" data-title="Kode Refaktor" data-code="${escapeHtml(refactoredCode)}">Simpan</button>
+                                <button class="copy-code-btn text-xs font-semibold py-1 px-3 rounded-lg transition bg-tertiary text-primary hover:bg-slate-600" data-code="${escapeHtml(refactoredCode)}">Salin</button>
+                            </div>
+                        </div>
+                        <pre class="language-js !my-0 !rounded-t-none !border-0"><code class="font-code text-sm code-with-lines">${refactoredHtml}</code></pre>
+                    </div>
+                </div>
+            </div>
+        `;
+        applyFontSize(localStorage.getItem('code_font_size') || '1rem');
+    }
+
+    function renderComment(commentedCode) {
+        const codeHtml = escapeHtml(commentedCode).split('\n').map(line => `<span class="code-line">${line || '&#8203;'}</span>`).join('');
+        commentOutputContainer.innerHTML = `
+             <div class="bg-secondary rounded-lg border border-custom overflow-hidden">
+                <div class="p-3 border-b border-custom flex justify-between items-center">
+                    <h4 class="font-semibold text-accent text-sm">Kode Berkomentar</h4>
+                    <div class="flex items-center gap-2">
+                        <button class="save-code-btn text-xs font-semibold py-1 px-3 rounded-lg transition bg-tertiary text-primary hover:bg-slate-600" data-title="Kode Berkomentar" data-code="${escapeHtml(commentedCode)}">Simpan</button>
+                        <button class="copy-code-btn text-xs font-semibold py-1 px-3 rounded-lg transition bg-tertiary text-primary hover:bg-slate-600" data-code="${escapeHtml(commentedCode)}">Salin</button>
+                    </div>
+                </div>
+                <pre class="language-js !my-0 !rounded-t-none !border-0"><code class="font-code text-sm code-with-lines">${codeHtml}</code></pre>
+            </div>
+        `;
+        applyFontSize(localStorage.getItem('code_font_size') || '1rem');
+    }
+    
+    function renderChunks(chunks) {
+        if (!chunks || chunks.length === 0) {
+            chunkOutputContainer.innerHTML = `<div class="bg-tertiary p-4 rounded-lg"><p>Tidak ada blok kode yang dapat diidentifikasi.</p></div>`;
+            selectionControls.classList.add('hidden');
+            selectionControls.classList.remove('flex');
+            return;
+        }
+
+        chunkOutputContainer.innerHTML = chunks.map(chunk => {
+             const safeCode = escapeHtml(chunk.code);
+             const safeTitle = escapeHtml(chunk.title);
+             const startLine = chunk.start_line || 1;
+             const numberedCodeHtml = safeCode.split('\n').map(line => `<span class="code-line">${line || '&#8203;'}</span>`).join('');
+             return `
+                 <div class="bg-secondary rounded-lg border border-custom overflow-hidden">
+                     <div class="collapsible-header p-3 flex justify-between items-center">
+                         <h4 class="font-semibold text-accent text-sm truncate pr-2">${safeTitle}</h4>
+                         <div class="flex items-center gap-3 flex-shrink-0">
+                             <input type="checkbox" class="chunk-checkbox h-5 w-5 rounded bg-tertiary border-custom text-accent focus:ring-accent" data-title="${safeTitle}" data-code="${escapeHtml(chunk.code)}" data-start-line="${startLine}" title="Tandai untuk disimpan" onclick="event.stopPropagation()">
+                             <svg class="collapsible-icon h-5 w-5 text-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                         </div>
+                     </div>
+                     <div class="collapsible-content">
+                         <div class="p-0 relative border-t border-custom">
+                              <pre class="language-js !my-0 !rounded-none !border-0"><code class="font-code text-sm code-with-lines" style="counter-reset: line-number ${startLine - 1};">${numberedCodeHtml}</code></pre>
+                              <button class="code-copy-btn" data-code="${escapeHtml(chunk.code)}">Salin</button>
+                         </div>
+                     </div>
+                 </div>`;
+        }).join('');
+        
+        selectionControls.classList.remove('hidden');
+        selectionControls.classList.add('flex');
+        applyFontSize(localStorage.getItem('code_font_size') || '1rem');
+    }
+
+    function renderExplanation(markdownText) {
+        const htmlContent = markdownToHtml(markdownText);
+        explanationOutputContainer.innerHTML = `
+            <div class="bg-secondary rounded-lg border border-custom p-4 text-primary">
+                <div class="explanation-content">${htmlContent}</div>
+            </div>
+        `;
+    }
+
+    function renderChat() {
+        if(!chatMessagesContainer) return;
+        chatMessagesContainer.innerHTML = chatHistory.map(msg => {
+            if (msg.role === 'user') {
+                const userText = msg.parts[0].text.startsWith('Konteks Kode:') 
+                    ? msg.parts[0].text.split('Pertanyaan saya: ')[1] || ''
+                    : msg.parts[0].text;
+                return `<div class="user-bubble chat-bubble"><p>${escapeHtml(userText)}</p></div>`;
+            }
+            if (msg.role === 'model') {
+                return `<div class="ai-bubble chat-bubble"><div class="chat-content">${markdownToHtml(msg.parts[0].text)}</div></div>`;
+            }
+            return '';
+        }).join('');
+        chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+    }
+    
+    function markdownToHtml(text) {
+        return text
+            .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/`(.*?)`/g, '<code>$1</code>')
+            .replace(/^\s*[-*] (.*)/gm, '<ul><li>$1</li></ul>')
+            .replace(/<\/ul>\n<ul>/g, ''); 
+    }
+
+    // --- Initializers ---
+    function initTabs() {
+        const tabs = [
+            { btn: debugTabBtn, name: 'debug' }, { btn: refactorTabBtn, name: 'refactor' },
+            { btn: commentTabBtn, name: 'comment' }, { btn: chunkTabBtn, name: 'chunk' },
+            { btn: explainTabBtn, name: 'explain' }, { btn: chatTabBtn, name: 'chat' }
+        ];
+        tabs.forEach(tab => tab.btn.addEventListener('click', () => setActiveTab(tab.name)));
+        setActiveTab('debug'); // Set new default tab
+    }
+
+    function setActiveTab(tabName) {
+        const panels = {
+            debug: debugOutputPanel, refactor: refactorOutputPanel, comment: commentOutputPanel,
+            chunk: chunkOutputPanel, explain: explanationOutputPanel, chat: chatOutputPanel
+        };
+        const buttons = {
+            debug: debugTabBtn, refactor: refactorTabBtn, comment: commentTabBtn,
+            chunk: chunkTabBtn, explain: explainTabBtn, chat: chatTabBtn
+        };
+
+        Object.values(panels).forEach(p => p.classList.add('hidden'));
+        Object.values(buttons).forEach(b => b.classList.remove('active'));
+        
+        panels[tabName].classList.remove('hidden');
+        buttons[tabName].classList.add('active');
+        
+        actionBtn.classList.toggle('hidden', tabName === 'chat');
+        selectionControls.classList.add('hidden');
+        selectionControls.classList.remove('flex');
+        if (tabName === 'chunk' && chunkOutputContainer.querySelector('.collapsible-header')) {
+            selectionControls.classList.remove('hidden');
+            selectionControls.classList.add('flex');
+        }
+    }
+
+    function initTheme() {
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIconLight = document.getElementById('theme-icon-light');
+        const themeIconDark = document.getElementById('theme-icon-dark');
+        const applyTheme = (theme) => {
+            document.body.classList.toggle('light-theme', theme === 'light');
+            themeIconLight.classList.toggle('hidden', theme !== 'light');
+            themeIconDark.classList.toggle('hidden', theme === 'light');
+        };
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        applyTheme(savedTheme);
+        themeToggleBtn.addEventListener('click', () => {
+            const newTheme = document.body.classList.toggle('light-theme') ? 'light' : 'dark';
+            localStorage.setItem('theme', newTheme);
+            applyTheme(newTheme);
+            applyClickFeedback(themeToggleBtn);
+        });
+    }
+
+    function initDeviceToggle() {
+        const deviceToggleBtn = document.getElementById('device-toggle');
+        const devicePreview = document.getElementById('device-preview-container');
+        const deviceIcons = { 'mobile-view': document.getElementById('icon-mobile'), 'tablet-view': document.getElementById('icon-tablet'), 'pc-view': document.getElementById('icon-pc') };
+        const deviceStates = ['mobile-view', 'tablet-view', 'pc-view'];
+        let currentDeviceIndex = 0;
+        const applyDeviceView = (index) => {
+            deviceStates.forEach(state => devicePreview.classList.remove(state));
+            Object.values(deviceIcons).forEach(icon => icon.classList.add('hidden'));
+            const newDeviceState = deviceStates[index];
+            devicePreview.classList.add(newDeviceState);
+            if (deviceIcons[newDeviceState]) deviceIcons[newDeviceState].classList.remove('hidden');
+            currentDeviceIndex = index;
+        };
+        applyDeviceView(0);
+        deviceToggleBtn.addEventListener('click', () => {
+            applyDeviceView((currentDeviceIndex + 1) % deviceStates.length);
+            applyClickFeedback(deviceToggleBtn);
+        });
+    }
+    
+    function initCollapsibles() {
+        document.body.addEventListener('click', e => {
+            const header = e.target.closest('.collapsible-header');
+            if(header) {
+                header.classList.toggle('active');
+                const content = header.nextElementSibling;
+                content.style.maxHeight = header.classList.contains('active') ? content.scrollHeight + "px" : null;
+            }
+        });
+         // Open Input and Output cards by default
+        ['input-collapsible-header', 'output-collapsible-header'].forEach(id => {
+            const header = document.getElementById(id);
+            if (header) {
+                setTimeout(() => header.click(), 100);
+            }
+        });
+    }
+
+    function initSidebar() {
+        const settingsBtn = document.getElementById('settings-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const openSidebar = () => document.body.classList.add('sidebar-open');
+        const closeSidebar = () => document.body.classList.remove('sidebar-open');
+        
+        if (settingsBtn) settingsBtn.addEventListener('click', (e) => { e.stopPropagation(); openSidebar(); });
+        if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', closeSidebar);
+        if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+        
+        const guideBtn = document.getElementById('sidebar-guide-btn');
+        if(guideBtn) guideBtn.addEventListener('click', e => {
+            e.preventDefault();
+            closeSidebar();
+            setTimeout(() => guideView.classList.add('view-active'), 300);
+        });
+
+        const backFromGuideBtn = document.getElementById('back-from-guide-btn');
+        if(backFromGuideBtn) backFromGuideBtn.addEventListener('click', () => {
+            guideView.classList.remove('view-active');
+        });
+
+        const sidebarSettingsBtn = document.getElementById('sidebar-settings-btn');
+        if(sidebarSettingsBtn) sidebarSettingsBtn.addEventListener('click', e => {
+            e.preventDefault();
+            closeSidebar();
+            setTimeout(() => settingsView.classList.add('view-active'), 300);
+        });
+        
+        const backFromSettingsBtn = document.getElementById('back-from-settings-btn');
+        if(backFromSettingsBtn) backFromSettingsBtn.addEventListener('click', () => {
+            settingsView.classList.remove('view-active');
+        });
+    }
+    
+    function initSettings() {
+        const settingsContent = document.getElementById('settings-content');
+        if (!settingsContent) return;
+        settingsContent.innerHTML = `
+            <div>
+                <h3 class="font-bold text-primary mb-2 text-base">Kunci API</h3>
+                <p class="mb-3">Kunci API Anda akan diprioritaskan. Kunci ini disimpan dengan aman di browser Anda dan tidak akan pernah dibagikan.</p>
+                <label for="api-key-input" class="block mb-2 text-sm font-medium text-primary">Kunci API Google AI</label>
+                <div class="flex items-end gap-2">
+                    <input type="password" id="api-key-input" class="w-full bg-tertiary border border-custom rounded-lg p-3 text-primary focus:ring-2 focus:ring-accent" placeholder="AIzaSy...">
+                    <button id="change-api-key-btn" class="flex-shrink-0 h-[46px] text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 flex items-center justify-center shadow-lg" style="background-color: var(--bg-tertiary);">Ganti</button>
+                    <button id="save-api-key-btn" class="flex-shrink-0 h-[46px] text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 flex items-center justify-center shadow-lg hidden" style="background-image: var(--btn-accent-bg);">Simpan</button>
+                </div>
+                <p id="api-key-status" class="text-xs text-secondary mt-2"></p>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" class="mt-2 inline-block text-xs text-accent hover:underline">Belum punya kunci? Dapatkan di sini &rarr;</a>
+            </div>
+            <hr class="border-custom">
+             <div>
+                <h3 class="font-bold text-primary mb-3 text-base">Ukuran Font Hasil Kode</h3>
+                <div id="font-size-controls" class="flex items-center gap-2">
+                    <button data-size="0.875rem" class="font-size-btn flex-1 py-2 px-4 rounded-lg bg-tertiary text-primary text-sm">Kecil</button>
+                    <button data-size="1rem" class="font-size-btn flex-1 py-2 px-4 rounded-lg bg-tertiary text-primary text-base active">Normal</button>
+                    <button data-size="1.125rem" class="font-size-btn flex-1 py-2 px-4 rounded-lg bg-tertiary text-primary text-lg">Besar</button>
+                </div>
+             </div>`;
+
+        const apiKeyInput = document.getElementById('api-key-input');
+        const saveApiKeyBtn = document.getElementById('save-api-key-btn');
+        const changeApiKeyBtn = document.getElementById('change-api-key-btn');
+        const apiKeyStatus = document.getElementById('api-key-status');
+
+        const loadAndDisplayApiKey = () => {
+            const savedKey = localStorage.getItem('user_google_api_key');
+            const keyRemoved = localStorage.getItem('user_api_key_explicitly_removed') === 'true';
+
+            if (savedKey) {
+                apiKeyInput.value = savedKey;
+                apiKeyInput.readOnly = true;
+                apiKeyStatus.textContent = `Kunci API pribadi tersimpan (berakhir dengan ...${savedKey.slice(-4)}).`;
+                saveApiKeyBtn.classList.add('hidden');
+                changeApiKeyBtn.classList.remove('hidden');
+            } else if (keyRemoved) {
+                apiKeyInput.value = '';
+                apiKeyInput.readOnly = false;
+                apiKeyInput.placeholder = 'Kunci API pribadi wajib diisi...';
+                apiKeyStatus.textContent = 'Anda telah menghapus kunci bawaan. Harap masukkan kunci API pribadi Anda.';
+                saveApiKeyBtn.classList.remove('hidden');
+                changeApiKeyBtn.classList.add('hidden');
+            } else {
+                const randomKey = apiKeys[Math.floor(Math.random() * apiKeys.length)];
+                apiKeyInput.value = randomKey;
+                apiKeyInput.readOnly = true;
+                apiKeyStatus.textContent = 'Menggunakan kunci API bawaan. Klik "Ganti" untuk menggunakan kunci pribadi.';
+                saveApiKeyBtn.classList.add('hidden');
+                changeApiKeyBtn.classList.remove('hidden');
+            }
+        };
+        
+        if (apiKeyInput) {
+            loadAndDisplayApiKey();
+
+            changeApiKeyBtn.addEventListener('click', () => {
+                applyClickFeedback(changeApiKeyBtn);
+                localStorage.setItem('user_api_key_explicitly_removed', 'true');
+                localStorage.removeItem('user_google_api_key');
+                loadAndDisplayApiKey();
+                apiKeyInput.focus();
+            });
+
+            saveApiKeyBtn.addEventListener('click', () => {
+                applyClickFeedback(saveApiKeyBtn);
+                const key = apiKeyInput.value.trim();
+                if (key && key.startsWith('AIzaSy')) {
+                    localStorage.setItem('user_google_api_key', key);
+                    localStorage.removeItem('user_api_key_explicitly_removed');
+                    showSnackbar('Kunci API berhasil disimpan.', 'success');
+                    loadAndDisplayApiKey();
+                } else if (key === '') {
+                    showSnackbar('Kunci API pribadi wajib diisi untuk melanjutkan.', 'error');
+                } else {
+                    showSnackbar('Format Kunci API tidak valid.', 'error');
+                }
+            });
+        }
+        
+        const fontSizeControls = document.getElementById('font-size-controls');
+        if(fontSizeControls) {
+            fontSizeControls.addEventListener('click', e => {
+                const btn = e.target.closest('.font-size-btn');
+                if (btn) {
+                    const newSize = btn.dataset.size;
+                    localStorage.setItem('code_font_size', newSize);
+                    applyFontSize(newSize);
+                    fontSizeControls.querySelectorAll('.font-size-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                }
+            });
+            
+            const currentSize = localStorage.getItem('code_font_size') || '1rem';
+            const activeBtn = fontSizeControls.querySelector(`[data-size="${currentSize}"]`);
+            if(activeBtn) activeBtn.classList.add('active');
+        }
+    }
+
+    function applyFontSize(size) {
+        document.querySelectorAll('#chunk-output-container code, #history-detail-content code, #debug-output-container code, #refactor-output-container code, #comment-output-container code').forEach(el => {
+            el.style.fontSize = size;
+        });
+    }
+
+    function autosizeTextarea(el) {
+        if (!el) return;
+        setTimeout(() => {
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
+        }, 0);
+    }
+
+</script>
+</body>
+</html>
+
